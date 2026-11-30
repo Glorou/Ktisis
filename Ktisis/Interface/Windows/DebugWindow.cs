@@ -22,6 +22,7 @@ using Ktisis.Interface.Types;
 using Ktisis.Localization;
 using Ktisis.Interface.Overlay;
 using Ktisis.Scene.Entities.Skeleton;
+using Ktisis.Services.Game;
 
 namespace Ktisis.Interface.Windows;
 
@@ -30,6 +31,7 @@ public class DebugWindow : KtisisWindow {
 	private readonly GuiManager _gui;
 	private readonly IFramework _framework;
 	private readonly TransformTable _transformTable;
+	private readonly VfxService _vfxService;
 	
 	private readonly FaceLibraryGenerator _faceLibGen;
 
@@ -71,13 +73,15 @@ public class DebugWindow : KtisisWindow {
 		FaceLibraryGenerator faceLibGen,
 		IDalamudPluginInterface dpi,
 		ConfigManager cfg,
-		LocaleManager locale
+		LocaleManager locale, 
+		VfxService vfx
 	) : base(
 		"Debug Window", windowId:"###KtisisDebug"
 	) {
 		this._ctx = ctx;
 		this._gui = gui;
 		this._framework = framework;
+		this._vfxService = vfx;
 
 		// create our IPC subs from DPI
 		this._ktisisApiVersion = dpi.GetIpcSubscriber<(int, int)>("Ktisis.ApiVersion");
@@ -115,6 +119,7 @@ public class DebugWindow : KtisisWindow {
 		DrawTab("IPC Manager", this.DrawManagerTab);
 		DrawTab("Diagnostics", this.DrawDiagnosticsTab);
 		DrawTab("Expressions", this.DrawExpressionsTab);
+		DrawTab("Apricot", this.DrawApricotTab);
 	}
 	private static void DrawTab(string name, Action handler) {
 		using var tab = ImRaii.TabItem(name);
@@ -292,6 +297,13 @@ public class DebugWindow : KtisisWindow {
 		ImGui.Text("TODO");
 	}
 
+	private unsafe void DrawApricotTab() {
+		if(this._vfxService.GetApricotCore() != null)
+			foreach (var instance in this._vfxService.GetApricotCore()->Data->GetInstancesSpan()) {
+				ImGui.Text($"{instance.Instance->Document->Particles->Rgb->Data}");
+			}
+	}
+	
 	private void DrawDiagnosticsTab() {
 		// existing debug text from overlay
 		var overlay = this._gui.Get<OverlayWindow>();

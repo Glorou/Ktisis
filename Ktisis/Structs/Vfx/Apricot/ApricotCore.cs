@@ -32,6 +32,7 @@ public unsafe partial struct ApricotCore {
 		}
 	}
 	
+	/*public 
 	[StaticAddress("48 8D 0D ?? ?? ?? ?? 66 44 89 A3", 0, isPointer: true)]
-	public static partial ApricotCore* Instance();
+	public static partial ApricotCore* Instance();*/
 }
